@@ -1,0 +1,31 @@
+name: Publish APK Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify APK exists
+        run: ls -lh releases/SmartTrader10USD.apk
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" releases/SmartTrader10USD.apk --clobber
+          else
+            gh release create "${{ github.ref_name }}" releases/SmartTrader10USD.apk \
+              --title "مساعد التداول الذكي 10$ — ${{ github.ref_name }}" \
+              --notes "اضغط على SmartTrader10USD.apk أسفل Assets لتحميل التطبيق مباشرة على Android (7.0 حتى 15/16)."
+          fi
